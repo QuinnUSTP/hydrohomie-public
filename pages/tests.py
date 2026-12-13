@@ -1374,3 +1374,16 @@ class ReportsDataTests(TestCase):
             for key in ("title", "date", "summary"):
                 self.assertTrue(r.get(key), (r.get("title"), key))
 
+class MapDataTests(TestCase):
+    def test_map_data_is_valid(self):
+        from pages.map_data import RIVER, ZONES, CENTERS
+        for x, y in RIVER:
+            self.assertTrue(0 <= x <= 100 and 0 <= y <= 60, (x, y))
+        names = [z["name"] for z in ZONES]
+        self.assertEqual(len(names), len(set(names)))
+        for item in ZONES + CENTERS:
+            self.assertTrue(item["name"].strip())
+            self.assertTrue(4 <= item["x"] <= 96 and 4 <= item["y"] <= 56, item)
+        if ZONES:
+            self.assertTrue(len(RIVER) >= 2)
+

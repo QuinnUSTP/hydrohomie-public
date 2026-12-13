@@ -198,3 +198,14 @@ p { margin: 0 0 1rem; }
 .center-list li { margin: 0; padding: 1rem 1.25rem; border: 1px solid var(--line); border-radius: 0.9rem; background: var(--bg); }
 .center-list h3 { margin: 0 0 0.5rem; }
 .center-list p { margin: 0 0 0.5rem; }
+
+.zone-map { margin: 0 0 1.5rem; }
+.zone-map svg { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 0.9rem; }
+.zone-map figcaption { margin-top: 0.5rem; color: var(--muted); font-size: 0.9375rem; }
+.zm-land { fill: #eef6ee; }
+.zm-river { fill: none; stroke: #6fb1e6; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.zm-zone { fill: #1479c9; stroke: #fff; stroke-width: 0.6; }
+.zm-center { fill: #1c7c4a; stroke: #fff; stroke-width: 0.6; }
+.zm-num { fill: #fff; font-weight: 800; }
+.zm-legend { margin: 0 0 1.5rem; padding-left: 1.25rem; }
+.zm-legend li { margin-bottom: 0.5rem; }

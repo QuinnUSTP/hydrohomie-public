@@ -33,6 +33,8 @@
     {% include "partials/privacy.html" %}
     {% elif page.slug == "reports" %}
     {% include "partials/reports.html" %}
+    {% elif page.slug == "flood-map" %}
+    {% include "partials/flood_map.html" %}
     {% else %}
     <p class="placeholder"><span class="pill">Coming soon</span> {{ page.placeholder }}</p>
     {% endif %}
