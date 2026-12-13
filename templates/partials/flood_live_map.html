@@ -1,10 +1,8 @@
 {% load static %}
-<link rel="stylesheet" href="/app/vendor/leaflet/leaflet.css">
-<link rel="stylesheet" href="{% static 'css/flood-map-live.css' %}">
 <section class="live-map-wrap" aria-labelledby="live-map-title">
   <h2 id="live-map-title">Live flood map</h2>
   <p id="live-map-status" class="live-map-status" role="status">Loading the latest readings&hellip;</p>
-  <div id="live-map" data-state-url="/api/app/state" role="region" aria-label="Map of the sensor zones and evacuation centers" hidden></div>
+  <div id="live-map" data-state-url="/api/app/state" role="region" aria-label="Map of the sensor zones and evacuation centers"></div>
   <ul class="live-map-legend" aria-label="Map key">
     <li><span class="swatch swatch-normal"></span> Normal</li>
     <li><span class="swatch swatch-rising"></span> Water rising</li>
