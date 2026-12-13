@@ -22,6 +22,7 @@ SLUG = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 IDENT = re.compile(r"^[A-Za-z0-9_.:-]{1,64}$")
 PHONE = re.compile(r"^[0-9+()\- ]{0,30}$")
 REPLACEABLE = ("zones", "announcements", "centers")
+CLOUD_PREFIX = "cloud-"
 
 
 class Invalid(Exception):
@@ -170,6 +171,8 @@ def _apply(data):
         if level not in NOTE_LEVELS:
             raise Invalid("announcement level is not recognised")
         ident = _ident(n, "id")
+        if ident.startswith(CLOUD_PREFIX):
+            raise Invalid(f"announcement ids starting with {CLOUD_PREFIX} are reserved for the public site")
         note_ids.append(ident)
         PublicAnnouncement.objects.update_or_create(
             external_id=ident,
@@ -199,7 +202,8 @@ def _apply(data):
     if "zones" in replace:
         ZoneStatus.objects.exclude(key__in=zone_keys).delete()
     if "announcements" in replace:
-        PublicAnnouncement.objects.exclude(external_id__in=note_ids).update(is_active=False)
+        (PublicAnnouncement.objects.exclude(external_id__in=note_ids)
+         .exclude(external_id__startswith=CLOUD_PREFIX).update(is_active=False))
     if "centers" in replace:
         EvacuationCenter.objects.exclude(external_id__in=center_ids).delete()
 
