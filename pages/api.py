@@ -10,8 +10,9 @@ from django.utils.dateparse import parse_datetime
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST
 
-from .models import (EvacuationCenter, HubHeartbeat, PublicAlert, PublicAnnouncement,
-                     ZoneStatus)
+from .deviceauth import device_required
+from .models import (SCOPE_INGEST, EvacuationCenter, HubHeartbeat, PublicAlert,
+                     PublicAnnouncement, ZoneStatus)
 
 MAX_BODY_BYTES = 64_000
 LIMITS = {"zones": 50, "alerts": 200, "announcements": 50, "centers": 50}
@@ -214,20 +215,7 @@ def _apply(data):
     return counts
 
 
-@csrf_exempt
-@require_POST
-def ingest(request):
-    expected = getattr(settings, "INGEST_TOKEN", "")
-    if not expected:
-        return _reply({"ok": False, "error": "ingest is not enabled"}, 403)
-
-    header = request.headers.get("Authorization", "")
-    supplied = header[7:] if header.startswith("Bearer ") else ""
-    if not hmac.compare_digest(supplied.encode(), expected.encode()):
-        response = _reply({"ok": False, "error": "unauthorized"}, 401)
-        response["WWW-Authenticate"] = "Bearer"
-        return response
-
+def _process(request):
     try:
         declared = int(request.META.get("CONTENT_LENGTH") or 0)
     except ValueError:
@@ -248,3 +236,27 @@ def ingest(request):
     except Invalid as error:
         return _reply({"ok": False, "error": str(error)}, 400)
     return _reply({"ok": True, "received": counts})
+
+
+_device_ingest = device_required(SCOPE_INGEST)(_process)
+
+
+@csrf_exempt
+@require_POST
+def ingest(request):
+    # A hub laptop with its own device token (hh_...) is checked, limited and logged per device.
+    if request.headers.get("Authorization", "").startswith("Bearer hh_"):
+        return _device_ingest(request)
+
+    # Older shared token, kept so existing hubs keep working until they are enrolled.
+    expected = getattr(settings, "INGEST_TOKEN", "")
+    if not expected:
+        return _reply({"ok": False, "error": "ingest is not enabled"}, 403)
+
+    header = request.headers.get("Authorization", "")
+    supplied = header[7:] if header.startswith("Bearer ") else ""
+    if not hmac.compare_digest(supplied.encode(), expected.encode()):
+        response = _reply({"ok": False, "error": "unauthorized"}, 401)
+        response["WWW-Authenticate"] = "Bearer"
+        return response
+    return _process(request)
