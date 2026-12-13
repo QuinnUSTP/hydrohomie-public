@@ -30,6 +30,8 @@ class SecurityHeadersMiddleware:
         "frame-ancestors 'none'",
     ])
     PERMISSIONS = "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+    TILE_HOSTS = "https://tile.openstreetmap.org https://*.tile.openstreetmap.org"
+    MAP_PATHS = {"/flood-map/"}
 
     def __init__(self, get_response):
         self.get_response = get_response
@@ -40,7 +42,10 @@ class SecurityHeadersMiddleware:
             response["Permissions-Policy"] = self.PERMISSIONS
         skip_csp = request.path.startswith("/admin/") or settings.DEBUG
         if not skip_csp and "Content-Security-Policy" not in response:
-            response["Content-Security-Policy"] = self.CSP
+            csp = self.CSP
+            if request.path in self.MAP_PATHS:
+                csp = csp.replace("img-src 'self' data:", "img-src 'self' data: " + self.TILE_HOSTS)
+            response["Content-Security-Policy"] = csp
         return response
 
 KNOWN_PATHS = {"/", "/sitemap.xml", "/robots.txt", "/health/"} | {f"/{p['slug']}/" for p in PAGES}

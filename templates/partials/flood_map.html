@@ -1,6 +1,7 @@
 {% load site_data %}
 {% flood_map as m %}
 <div class="guide">
+  {% include "partials/flood_live_map.html" %}
   <p class="review-note">Draft. Positions are approximate and will be confirmed by barangay officials.</p>
   <h2>Monitored zones and evacuation centers</h2>
   {% if m.zones %}
@@ -38,7 +39,7 @@
   </ul>
   {% endif %}
   {% else %}
-  <p class="tbc">The zone map will appear here once the barangay confirms the zone positions.</p>
+  <p class="tbc">The sketch map will appear here once the barangay confirms the zone positions.</p>
   {% endif %}
 
   <h2>Official hazard maps</h2>
