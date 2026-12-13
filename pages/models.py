@@ -16,6 +16,10 @@ class ZoneStatus(models.Model):
     level_cm = models.FloatField(null=True, blank=True)
     measured_at = models.DateTimeField()
     received_at = models.DateTimeField(auto_now=True)
+    latitude = models.FloatField(null=True, blank=True)
+    longitude = models.FloatField(null=True, blank=True)
+    road_path = models.JSONField(default=list, blank=True)
+    prev_level_cm = models.FloatField(null=True, blank=True)
 
     class Meta:
         ordering = ["name"]
@@ -42,17 +46,38 @@ class PublicAlert(models.Model):
 
 
 class PublicAnnouncement(models.Model):
+    LEVELS = [("info", "Information"), ("warning", "Warning"), ("danger", "Danger")]
     external_id = models.CharField(max_length=64, unique=True)
     title = models.CharField(max_length=120)
     body = models.TextField(max_length=2000)
     published_at = models.DateTimeField()
     is_active = models.BooleanField(default=True)
+    level = models.CharField(max_length=8, choices=LEVELS, default="info")
 
     class Meta:
         ordering = ["-published_at"]
 
     def __str__(self):
         return self.title
+
+
+class EvacuationCenter(models.Model):
+    external_id = models.CharField(max_length=64, unique=True)
+    name = models.CharField(max_length=120)
+    address = models.CharField(max_length=250, blank=True)
+    latitude = models.FloatField()
+    longitude = models.FloatField()
+    capacity = models.PositiveIntegerField(default=100)
+    occupied = models.PositiveIntegerField(default=0)
+    is_open = models.BooleanField(default=True)
+    contact_phone = models.CharField(max_length=30, blank=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["name"]
+
+    def __str__(self):
+        return self.name
 
 
 class HubHeartbeat(models.Model):
