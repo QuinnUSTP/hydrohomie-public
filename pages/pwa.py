@@ -1,5 +1,7 @@
 """Serves the resident phone app (the pwa/ folder) at /app/."""
 from django.conf import settings
+from django.core.exceptions import SuspiciousFileOperation
+from django.http import Http404
 from django.views.static import serve
 
 CSP = "; ".join([
@@ -20,7 +22,10 @@ CSP = "; ".join([
 
 
 def serve_pwa(request, path=""):
-    response = serve(request, path or "index.html", document_root=settings.BASE_DIR / "pwa")
+    try:
+        response = serve(request, path or "index.html", document_root=settings.BASE_DIR / "pwa")
+    except SuspiciousFileOperation:
+        raise Http404("Not found") from None
     response["Content-Security-Policy"] = CSP
     response["Permissions-Policy"] = "geolocation=(self), camera=(), microphone=()"
     response["Cache-Control"] = "no-cache"
