@@ -114,7 +114,7 @@ class DeviceToken(models.Model):
             return None
         return parts[1], parts[2]
 
-    def check(self, secret):
+    def verify_secret(self, secret):
         return hmac.compare_digest(self.secret_hash, hash_secret(secret))
 
     def has_scope(self, scope):

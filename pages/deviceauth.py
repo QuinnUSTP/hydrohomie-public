@@ -34,7 +34,7 @@ def authenticate(request):
     if device is None:
         hmac.compare_digest(hash_secret(secret), "0" * 64)
         return None
-    return device if device.check(secret) else None
+    return device if device.verify_secret(secret) else None
 
 
 def device_required(scope=None):
