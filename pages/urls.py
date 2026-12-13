@@ -1,5 +1,5 @@
 from django.urls import path
-from . import seo, views
+from . import deviceapi, seo, views
 from pages.api import ingest
 
 urlpatterns = [
@@ -9,4 +9,6 @@ urlpatterns = [
     path("health/", views.health, name="health"),
     path("<slug:slug>/", views.info_page, name="info"),
     path("api/ingest/", ingest, name="ingest"),
+    path("api/device/v1/enroll/", deviceapi.enroll, name="device-enroll"),
+    path("api/device/v1/ping/", deviceapi.ping, name="device-ping"),
 ]
