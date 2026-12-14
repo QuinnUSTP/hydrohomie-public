@@ -32,6 +32,8 @@ class SecurityHeadersMiddleware:
     PERMISSIONS = "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
     TILE_HOSTS = "https://tile.openstreetmap.org https://*.tile.openstreetmap.org"
     MAP_PATHS = {"/flood-map/"}
+    # OpenStreetMap blocks tile requests that arrive without a Referer header.
+    MAP_REFERRER_POLICY = "strict-origin-when-cross-origin"
 
     def __init__(self, get_response):
         self.get_response = get_response
@@ -40,6 +42,8 @@ class SecurityHeadersMiddleware:
         response = self.get_response(request)
         if "Permissions-Policy" not in response:
             response["Permissions-Policy"] = self.PERMISSIONS
+        if request.path in self.MAP_PATHS:
+            response["Referrer-Policy"] = self.MAP_REFERRER_POLICY
         skip_csp = request.path.startswith("/admin/") or settings.DEBUG
         if not skip_csp and "Content-Security-Policy" not in response:
             csp = self.CSP

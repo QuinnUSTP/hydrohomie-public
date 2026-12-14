@@ -20,6 +20,9 @@ CSP = "; ".join([
     "frame-ancestors 'none'",
 ])
 
+# OpenStreetMap blocks tile requests that arrive without a Referer header.
+REFERRER_POLICY = "strict-origin-when-cross-origin"
+
 
 def serve_pwa(request, path=""):
     try:
@@ -28,6 +31,7 @@ def serve_pwa(request, path=""):
         raise Http404("Not found") from None
     response["Content-Security-Policy"] = CSP
     response["Permissions-Policy"] = "geolocation=(self), camera=(), microphone=()"
+    response["Referrer-Policy"] = REFERRER_POLICY
     response["Cache-Control"] = "no-cache"
     response["Service-Worker-Allowed"] = "/app/"
     return response
