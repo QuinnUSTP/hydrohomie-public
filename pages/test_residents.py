@@ -1,10 +1,11 @@
 import json
+from datetime import timedelta
 
 from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 
-from pages.models import Resident, ResidentSession
+from pages.models import RateLimitBucket, Resident, ResidentSession
 
 FORM = {
     'name': 'Quinn Castro',
@@ -57,6 +58,7 @@ class SignUpTests(ResidentTestCase):
     def test_bad_input_is_rejected(self):
         for changes in ({'name': ''}, {'username': 'a b'}, {'username': 'ab'}, {'phone': '12345'},
                         {'emergencyContact': 'abc'}, {'password': 'short'}, {'password': 12345678}):
+            RateLimitBucket.objects.all().delete()
             self.assertEqual(self.signup(**changes).status_code, 400, changes)
         self.assertEqual(Resident.objects.count(), 0)
 
@@ -110,7 +112,7 @@ class SignInTests(ResidentTestCase):
         self.assertEqual(self.me(self.token).status_code, 401)
 
     def test_expired_session_is_refused(self):
-        ResidentSession.objects.update(expires_at=timezone.now() - timezone.timedelta(seconds=1))
+        ResidentSession.objects.update(expires_at=timezone.now() - timedelta(seconds=1))
         self.assertEqual(self.me(self.token).status_code, 401)
 
 
