@@ -213,10 +213,14 @@ class PwaServeTests(TestCase):
 
 
 class ClosedRoutesTests(TestCase):
-    def test_sign_in_and_sos_are_closed(self):
-        for name in ("app-login", "app-register", "app-sos"):
+    def test_sign_in_is_closed_by_default(self):
+        for name in ("app-login", "app-register"):
             response = self.client.post(reverse(name), data="{}", content_type="application/json")
             self.assertEqual(response.status_code, 503, name)
+
+    def test_sos_needs_a_sign_in_but_is_not_switched_off(self):
+        response = self.client.post(reverse("app-sos"), data="{}", content_type="application/json")
+        self.assertEqual(response.status_code, 401)
 
     def test_me_requires_sign_in(self):
         self.assertEqual(self.client.get(reverse("app-me")).status_code, 401)
