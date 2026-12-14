@@ -214,3 +214,34 @@ class RateLimitBucket(models.Model):
 
     def __str__(self):
         return f"{self.key}: {self.count}"
+
+
+class Resident(models.Model):
+    """A resident who signed up in the phone app. Only a salted password hash is stored."""
+
+    username = models.CharField(max_length=30, unique=True)
+    name = models.CharField(max_length=80)
+    phone = models.CharField(max_length=20, unique=True)
+    address = models.CharField(max_length=200, blank=True)
+    emergency_contact = models.CharField(max_length=20, blank=True)
+    password_hash = models.CharField(max_length=200, editable=False)
+    phone_verified = models.BooleanField(default=False)
+    share_location = models.BooleanField(default=True)
+    alerts_enabled = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return self.username
+
+
+class ResidentSession(models.Model):
+    resident = models.ForeignKey(Resident, on_delete=models.CASCADE, related_name="sessions")
+    token_hash = models.CharField(max_length=64, unique=True, editable=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+    expires_at = models.DateTimeField()
+
+    def __str__(self):
+        return f"{self.resident.username} until {self.expires_at:%Y-%m-%d}"
