@@ -29,6 +29,12 @@ SITE_URL = os.getenv("SITE_URL", "http://127.0.0.1:8000").rstrip("/")
 SITE_NAME = os.getenv("SITE_NAME", "HydroHomie")
 CONTACT_EMAIL = os.getenv("CONTACT_EMAIL", "")
 ALLOW_INDEXING = os.getenv("ALLOW_INDEXING", "False").lower() == "true"
+
+# Reverse proxies in front of the app (Railway = 1). Used to find the real client
+# address for rate limits and the audit log. Set to 0 when running without a proxy.
+TRUSTED_PROXY_COUNT = int(os.getenv("TRUSTED_PROXY_COUNT", "1"))
+DEVICE_RATE_LIMIT_PER_MINUTE = int(os.getenv("DEVICE_RATE_LIMIT_PER_MINUTE", "600"))
+SESSION_COOKIE_AGE = 60 * 60 * 8
 IMAGE_SOURCE_DIR = BASE_DIR / "image_sources"
 OPTIMIZED_IMAGE_DIR = BASE_DIR / "static" / "img" / "optimized"
 
@@ -62,6 +68,7 @@ MIDDLEWARE = [
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "pages.security.AdminLoginThrottleMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
     "pages.middleware.RobotsHeaderMiddleware",
@@ -100,7 +107,8 @@ DATABASES = {
 
 AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
-    {"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator"},
+    {"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator",
+     "OPTIONS": {"min_length": 12}},
     {"NAME": "django.contrib.auth.password_validation.CommonPasswordValidator"},
     {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"},
 ]

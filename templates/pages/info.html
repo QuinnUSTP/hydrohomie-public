@@ -2,6 +2,7 @@
 {% load static %}
 {% block title %}{{ page.title }} | {{ SITE_NAME }}{% endblock %}
 {% block description %}{{ page.description }}{% endblock %}
+{% block head_extra %}{% if page.slug == "flood-map" %}<link rel="stylesheet" href="/app/vendor/leaflet/leaflet.css">{% endif %}{% endblock %}
 {% block content %}
 <section class="page-hero">
   <div class="container">
@@ -33,6 +34,8 @@
     {% include "partials/privacy.html" %}
     {% elif page.slug == "reports" %}
     {% include "partials/reports.html" %}
+    {% elif page.slug == "flood-map" %}
+    {% include "partials/flood_map.html" %}
     {% else %}
     <p class="placeholder"><span class="pill">Coming soon</span> {{ page.placeholder }}</p>
     {% endif %}
