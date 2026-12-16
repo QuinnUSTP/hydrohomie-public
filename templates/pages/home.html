@@ -1,13 +1,19 @@
 {% extends "base.html" %}
-{% load static %}
+{% load static live %}
 {% block title %}{{ SITE_NAME }} | Flood Monitoring for Barangay Kauswagan{% endblock %}
 {% block description %}{{ og_description }}{% endblock %}
 {% block jsonld %}<script type="application/ld+json">{{ json_ld|safe }}</script>{% endblock %}
 {% block content %}
-<section class="hero-section">
+{% hero_reading as r %}
+<section class="hero-section level-{{ r.state }}">
   <div class="container hero-grid">
     <div>
-      <p class="eyebrow">Early flood warnings</p>
+      <p class="hero-status hero-status-{{ r.hub.code }}" role="status">
+        <span class="pulse" aria-hidden="true"></span>
+        {% if r.hub.code == "live" %}Live readings, updated {{ r.hub.last_seen|date:"g:i A" }}
+        {% elif r.hub.code == "delayed" %}Readings delayed since {{ r.hub.last_seen|date:"M j, g:i A" }}
+        {% else %}Waiting for the first sensor reading{% endif %}
+      </p>
       <h1>Flood monitoring and alerts for Barangay Kauswagan</h1>
       <p class="lead">{{ intro }}</p>
       <div class="hero-actions">
@@ -15,9 +21,25 @@
         <a class="btn btn-ghost" href="{% url 'info' slug='safety-guide' %}">Read the safety guide</a>
       </div>
     </div>
-    <img class="hero" src="{% static 'img/hero-placeholder.svg' %}" alt="" width="640" height="520" fetchpriority="high">
+    <div class="gauge" aria-hidden="true">
+      <div class="gauge-post"></div>
+      <div class="gauge-reading">
+        {% if r.state == "none" %}
+        <p class="gauge-zone">No live reading</p>
+        <p>The gauge rises when the sensors report.</p>
+        {% else %}
+        <p>Highest water right now</p>
+        <p class="gauge-zone">{{ r.card.zone.name }}</p>
+        {% if r.card.show_level %}<p class="gauge-level">{{ r.card.zone.level_cm|floatformat:0 }} cm</p>{% endif %}
+        <p class="gauge-state state-{{ r.state }}">{{ r.card.label }}</p>
+        {% endif %}
+      </div>
+    </div>
   </div>
-  <svg class="wave" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M0 40C240 90 480 0 720 40S1200 80 1440 30V80H0Z"/></svg>
+  <div class="hero-water" aria-hidden="true">
+    <svg class="wave-layer back" viewBox="0 0 1440 32" preserveAspectRatio="none" focusable="false"><path d="M0 16C120 4 240 4 360 16S600 28 720 16S960 4 1080 16S1320 28 1440 16V32H0Z"/></svg>
+    <svg class="wave-layer front" viewBox="0 0 1440 32" preserveAspectRatio="none" focusable="false"><path d="M0 18C90 8 270 8 360 18S630 28 720 18S990 8 1080 18S1350 28 1440 18V32H0Z"/><path class="crest" d="M0 18C90 8 270 8 360 18S630 28 720 18S990 8 1080 18S1350 28 1440 18"/></svg>
+  </div>
 </section>
 
 <section class="section">

@@ -54,3 +54,16 @@ def alert_lists():
 @register.simple_tag
 def announcements():
     return list(PublicAnnouncement.objects.filter(is_active=True)[:20])
+
+RISK_ORDER = {"alert": 0, "watch": 1, "normal": 2, "offline": 3, "unknown": 4}
+
+
+@register.simple_tag
+def hero_reading():
+    """The zone the home page gauge shows: the highest-risk zone with a fresh reading."""
+    hub = hub_status()
+    cards = zone_cards()
+    worst = min(cards, key=lambda c: RISK_ORDER.get(c["state"], 9), default=None)
+    if worst is None or worst["state"] not in ("normal", "watch", "alert"):
+        return {"hub": hub, "state": "none", "card": worst}
+    return {"hub": hub, "state": worst["state"], "card": worst}

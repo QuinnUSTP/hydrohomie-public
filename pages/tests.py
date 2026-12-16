@@ -646,9 +646,11 @@ class ImagePolicyTests(TestCase):
             self.assertLessEqual(len(high), 1, path)
             for img in images:
                 self.assertFalse(img.get("loading") == "lazy" and img.get("fetchpriority") == "high")
-        hero = next(i for i in self.pages["/"] if "hero" in (i.get("class") or ""))
-        self.assertNotEqual(hero.get("loading"), "lazy")
-        self.assertEqual(hero.get("fetchpriority"), "high")
+        # The home hero is now drawn in CSS (the river gauge). If a hero image returns, it must load eagerly.
+        hero = next((i for i in self.pages["/"] if "hero" in (i.get("class") or "")), None)
+        if hero is not None:
+            self.assertNotEqual(hero.get("loading"), "lazy")
+            self.assertEqual(hero.get("fetchpriority"), "high")
 
 class _ResourceParser(HTMLParser):
     RESOURCE_TAGS = {"script", "img", "link", "iframe", "source", "video", "audio"}
