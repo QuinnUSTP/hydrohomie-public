@@ -198,7 +198,7 @@ p { margin: 0 0 1rem; }
   background: linear-gradient(180deg, var(--hh-critical) 0 30%, var(--hh-watch) 30% 58%, var(--hh-normal) 58% 100%); opacity: 0.9; }
 /* The part of the board under water is tinted by the river */
 .gauge-post::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--water) - 1rem);
-  background: linear-gradient(180deg, rgb(44 196 239 / 45%), rgb(11 45 76 / 85%)); animation: hh-rise 1.8s var(--hh-ease) both; }
+  background: linear-gradient(180deg, rgb(44 196 239 / 45%), rgb(19 79 110 / 85%) 45%, #0b2d4c 100%); animation: hh-rise 1.8s var(--hh-ease) both; }
 .gauge-reading { position: relative; z-index: 2; margin-right: 3.6rem; min-width: 14rem; padding: 1rem 1.15rem; border-radius: 0.9rem;
   background: rgb(7 26 46 / 72%); border: 1px solid rgb(127 220 247 / 35%); backdrop-filter: blur(6px); animation: hh-rise 1.8s var(--hh-ease) both; }
 .gauge-reading::after { content: ""; position: absolute; right: -3.1rem; bottom: 1rem; width: 3.1rem; border-top: 2px dashed rgb(127 220 247 / 70%); }
@@ -258,7 +258,15 @@ p { margin: 0 0 1rem; }
 .footer-bottom { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid rgb(255 255 255 / 15%); font-size: 0.9375rem; }
 .footer-bottom p { margin: 0; }
 
-@media (min-width: 52rem) {
+/* Stacked hero (phones, tablets, narrow windows): the gauge gets its own tall row so the board stands
+   clear of the text, and the reading card sits on the water surface beside it. */
+@media (max-width: 63.99rem) {
+  .gauge { display: flex; align-items: flex-end; justify-content: flex-end; min-height: 12rem; }
+  .gauge-post { top: 0; right: 0.5rem; }
+  .gauge-reading { width: min(100%, 22rem); min-width: 0; margin: 0 5rem calc(var(--water) - var(--pad) + 0.4rem) 0; }
+  .gauge-reading::after { right: -4rem; width: 4rem; }
+}
+@media (min-width: 64rem) {
   .hero-grid { grid-template-columns: 1.25fr 0.75fr; }
   .gauge-post { right: 3.5rem; }
   .gauge-reading { position: absolute; margin: 0; right: 7rem; bottom: calc(var(--water) - var(--pad) + 0.4rem); }
@@ -288,7 +296,7 @@ p { margin: 0 0 1rem; }
 .site-nav ul { flex-direction: column; padding-block: 0.25rem 0.5rem; }
 .site-nav a { width: 100%; }
 
-@media (min-width: 48rem) {
+@media (min-width: 75rem) {
   .menu-toggle, .menu-button { display: none; }
   .site-nav { flex-basis: auto; max-height: none; overflow: visible; visibility: visible; opacity: 1; }
   .site-nav ul { flex-direction: row; padding-block: 0; }
@@ -396,7 +404,7 @@ p { margin: 0 0 1rem; }
 .theme-switch button { min-height: 2.25rem; padding: 0 0.8rem; border: 0; border-radius: 999px; background: none; color: var(--muted); font: inherit; font-size: 0.9375rem; font-weight: 700; cursor: pointer; }
 .theme-switch button:hover { color: var(--ink); }
 .theme-switch button[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px rgb(7 26 46 / 18%); }
-@media (min-width: 48rem) {
+@media (min-width: 75rem) {
   .site-nav { display: flex; align-items: center; gap: 0.75rem; }
   .theme-switch { margin: 0; }
 }
