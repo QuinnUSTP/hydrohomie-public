@@ -3,9 +3,11 @@
 {% zone_cards as cards %}
 {% if cards %}
 <h2>Current status by zone</h2>
+<p class="zone-key">The gauge in each card rises with the zone's risk level. The number is the measured water level.</p>
 <ul class="zones">
   {% for c in cards %}
   <li class="zone zone-{{ c.state }}">
+    {% if c.state == "normal" or c.state == "watch" or c.state == "alert" %}<div class="zone-tube" aria-hidden="true"><div class="zone-water"><svg viewBox="0 0 400 14" preserveAspectRatio="none" focusable="false"><path d="M0 7C25 2 75 2 100 7S175 12 200 7S275 2 300 7S375 12 400 7V14H0Z"/></svg></div></div>{% endif %}
     <h3>{{ c.zone.name }}</h3>
     <span class="badge badge-{{ c.state }}">{{ c.label }}</span>
     {% if c.show_level %}<p class="zone-level">{{ c.zone.level_cm|floatformat:1 }} cm</p>{% endif %}

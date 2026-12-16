@@ -6,7 +6,9 @@
   var zoneRows = document.getElementById('live-map-rows');
   var centerRows = document.getElementById('live-map-centers');
   var STATE_URL = box.getAttribute('data-state-url') || '/api/app/state';
-  var COLORS = { normal: '#1f7a4d', rising: '#b45f06', danger: '#b91c1c', offline: '#5f6b7a' };
+  var COLORS = { normal: '#18b07e', rising: '#f08a1c', danger: '#e5484d', offline: '#6b7c8d' };
+  var WATER = '#2cc4ef';
+  var still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   var LABELS = { normal: 'Normal', rising: 'Water rising', danger: 'Danger', offline: 'No recent reading' };
   var map = null, layer = null, fitted = false;
 
@@ -98,11 +100,17 @@
     var points = [];
     sensors.forEach(function (s) {
       var st = stateOf(s), color = COLORS[st];
-      if (st === 'danger' && Array.isArray(s.path) && s.path.length > 1) {
-        L.polyline(s.path, { color: color, weight: 6, opacity: 0.8 }).addTo(layer);
+      if (Array.isArray(s.path) && s.path.length > 1) {
+        // The road or channel by each zone: cyan water, or the risk colour when it is flooding.
+        var lineColor = (st === 'danger' || st === 'rising') ? color : WATER;
+        L.polyline(s.path, { color: lineColor, weight: 7, opacity: 0.55, lineCap: 'round', className: 'risk-river', interactive: false }).addTo(layer);
+        L.polyline(s.path, { color: '#ffffff', weight: 2, opacity: 0.8, dashArray: '8 6', lineCap: 'round', className: still ? '' : 'risk-river-flow', interactive: false }).addTo(layer);
+      }
+      if (st === 'danger' && !still) {
+        L.circleMarker([s.lat, s.lng], { radius: 11, stroke: false, fillColor: color, fillOpacity: 0.55, className: 'risk-pulse', interactive: false }).addTo(layer);
       }
       var marker = L.circleMarker([s.lat, s.lng], {
-        radius: 11, color: '#ffffff', weight: 3, fillColor: color, fillOpacity: 0.95
+        radius: 11, color: '#ffffff', weight: 3, fillColor: color, fillOpacity: 0.95, className: 'risk-marker risk-' + st
       }).addTo(layer);
       marker.bindPopup(popup([String(s.name), labelOf(s), 'Water level: ' + levelOf(s), 'Updated ' + ago(s.updatedAt)]));
       points.push([s.lat, s.lng]);

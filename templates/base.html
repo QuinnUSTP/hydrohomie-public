@@ -19,11 +19,12 @@
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="{{ OG_IMAGE_ALT }}">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="theme-color" content="#1479c9">
+  <meta name="theme-color" content="#0a7aa3">
   {% endblock %}
   {% if GOOGLE_SITE_VERIFICATION %}<meta name="google-site-verification" content="{{ GOOGLE_SITE_VERIFICATION }}">{% endif %}
   <link rel="preload" href="{% static 'fonts/atkinson-next.woff2' %}" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="{% static 'css/site.css' %}">
+  <script src="{% static 'js/theme.js' %}" defer></script>
   {% block head_extra %}{% endblock %}
   <link rel="icon" href="{% static 'img/favicon.ico' %}" sizes="32x32">
   <link rel="icon" href="{% static 'img/favicon.svg' %}" type="image/svg+xml">
@@ -44,6 +45,11 @@
           <li><a href="{{ page_url }}"{% if request.path == page_url %} aria-current="page"{% endif %}>{{ p.label }}</a></li>
           {% endfor %}
         </ul>
+        <div class="theme-switch" role="group" aria-label="Colour theme">
+          <button type="button" data-theme-value="auto" aria-pressed="true">Auto</button>
+          <button type="button" data-theme-value="light" aria-pressed="false">Light</button>
+          <button type="button" data-theme-value="dark" aria-pressed="false">Dark</button>
+        </div>
       </nav>
     </div>
   </header>
