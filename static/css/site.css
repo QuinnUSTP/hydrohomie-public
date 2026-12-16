@@ -21,7 +21,8 @@
   --hh-normal: #18b07e;
   --hh-watch: #f08a1c;
   --hh-critical: #e5484d;
-  --hh-ease: cubic-bezier(.2, .7, .2, 1);
+  --hh-ease: cubic-bezier(.22, 1, .36, 1);
+  --hh-swell: cubic-bezier(.45, 0, .55, 1);
 
   --ink: #13263a;
   --muted: #4f6478;
@@ -172,22 +173,33 @@ p { margin: 0 0 1rem; }
 .hero-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.75rem; }
 
 /* The water body. Two wave layers drift in opposite directions; the body rises on load. */
-.hero-water { position: absolute; inset: auto 0 0 0; z-index: 1; height: var(--water); pointer-events: none; animation: hh-rise 1.8s var(--hh-ease) both; }
+.hero-water { position: absolute; inset: auto 0 0 0; z-index: 1; height: var(--water); pointer-events: none; animation: hh-rise 2.6s var(--hh-ease) both; }
 .hero-water::before { content: ""; position: absolute; inset: calc(2rem - 1px) 0 0; background: linear-gradient(180deg, #134f6e 0%, #0b2d4c 100%); }
-.hero-water .wave-layer { position: absolute; left: 0; top: 0; width: 200%; height: 2rem; animation: hh-drift 16s linear infinite; }
+.hero-water .wave-layer { position: absolute; left: 0; top: 0; width: 200%; max-width: none; height: 2rem; animation: hh-drift 22s linear infinite, hh-bob 5s var(--hh-swell) infinite alternate; }
 .hero-water .wave-layer path { fill: rgb(44 196 239 / 28%); }
-.hero-water .wave-layer.back { top: -0.35rem; opacity: 0.55; animation-duration: 26s; animation-direction: reverse; }
+.hero-water .wave-layer.back { top: -0.35rem; opacity: 0.55; animation-duration: 34s, 6.5s; animation-direction: reverse, alternate; }
 .hero-water .wave-layer.front path { fill: #134f6e; }
 .hero-water .wave-layer.front path.crest { fill: none; stroke: rgb(127 220 247 / 75%); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
 
 /* The staff gauge post and its reading */
 .gauge { position: relative; }
-.gauge-post { position: absolute; right: 0.5rem; top: 0; bottom: calc(-1 * var(--pad)); width: 2.4rem; border-radius: 0.4rem 0.4rem 0 0;
+.gauge-post { position: absolute; z-index: 1; right: 0.5rem; top: 1.5rem; bottom: calc(-1 * var(--pad)); width: 3rem; border-radius: 0.35rem 0.35rem 0 0;
+  /* A river staff gauge board: white face with the classic alternating "E" marks */
+  --mark: #0b2239;
   background:
-    repeating-linear-gradient(180deg, transparent 0 1.1rem, rgb(255 255 255 / 85%) 1.1rem 1.25rem),
-    repeating-linear-gradient(180deg, transparent 0 0.42rem, rgb(255 255 255 / 30%) 0.42rem 0.5rem) right / 45% 100% no-repeat,
-    linear-gradient(90deg, #12395c, #0d2d4a); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 12%); }
-.gauge-reading { position: relative; margin-right: 3.6rem; min-width: 14rem; padding: 1rem 1.15rem; border-radius: 0.9rem;
+    linear-gradient(180deg, var(--mark) 0 1.5rem, transparent 1.5rem) left 0.3rem top 0.4rem / 0.3rem 3rem repeat-y,
+    linear-gradient(180deg, var(--mark) 0 0.3rem, transparent 0.3rem 0.6rem, var(--mark) 0.6rem 0.9rem, transparent 0.9rem 1.2rem, var(--mark) 1.2rem 1.5rem, transparent 1.5rem) left 0.3rem top 0.4rem / 1.15rem 3rem repeat-y,
+    linear-gradient(180deg, transparent 0 1.5rem, #c8323a 1.5rem 3rem) right 0.3rem top 0.4rem / 0.3rem 3rem repeat-y,
+    linear-gradient(180deg, transparent 0 1.5rem, #c8323a 1.5rem 1.8rem, transparent 1.8rem 2.1rem, #c8323a 2.1rem 2.4rem, transparent 2.4rem 2.7rem, #c8323a 2.7rem 3rem) right 0.3rem top 0.4rem / 1.15rem 3rem repeat-y,
+    linear-gradient(90deg, #f3f8fc, #ffffff 40%, #dfe9f1);
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 25%), 0 18px 40px rgb(0 0 0 / 35%); }
+/* Risk bands beside the board: normal at the bottom, then watch, then alert at the top */
+.gauge-post::before { content: ""; position: absolute; left: -0.55rem; top: 0; bottom: 0; width: 0.3rem; border-radius: 999px;
+  background: linear-gradient(180deg, var(--hh-critical) 0 30%, var(--hh-watch) 30% 58%, var(--hh-normal) 58% 100%); opacity: 0.9; }
+/* The part of the board under water is tinted by the river */
+.gauge-post::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--water) - 1rem);
+  background: linear-gradient(180deg, rgb(44 196 239 / 45%), rgb(11 45 76 / 85%)); animation: hh-rise 1.8s var(--hh-ease) both; }
+.gauge-reading { position: relative; z-index: 2; margin-right: 3.6rem; min-width: 14rem; padding: 1rem 1.15rem; border-radius: 0.9rem;
   background: rgb(7 26 46 / 72%); border: 1px solid rgb(127 220 247 / 35%); backdrop-filter: blur(6px); animation: hh-rise 1.8s var(--hh-ease) both; }
 .gauge-reading::after { content: ""; position: absolute; right: -3.1rem; bottom: 1rem; width: 3.1rem; border-top: 2px dashed rgb(127 220 247 / 70%); }
 .gauge-reading p { margin: 0; color: #cfe5f4; font-size: 0.9375rem; }
@@ -195,10 +207,10 @@ p { margin: 0 0 1rem; }
 .gauge-reading .gauge-level { margin-top: 0.35rem; color: #fff; font-size: 2rem; font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; }
 .gauge-state { display: inline-flex; align-items: center; gap: 0.4rem; margin-top: 0.4rem; font-weight: 800; }
 .gauge-state::before { content: ""; width: 0.6rem; height: 0.6rem; border-radius: 50%; background: currentColor; }
-.state-normal { color: #6ee7bf; }
-.state-watch { color: #ffbf73; }
-.state-alert { color: #ff9a9c; }
-.state-offline, .state-unknown, .state-none { color: #b9cde0; }
+.gauge-reading .state-normal { color: #6ee7bf; }
+.gauge-reading .state-watch { color: #ffbf73; }
+.gauge-reading .state-alert { color: #ff9a9c; }
+.gauge-reading .state-offline, .gauge-reading .state-unknown, .gauge-reading .state-none { color: #b9cde0; }
 .level-alert .gauge-reading { border-color: rgb(229 72 77 / 70%); box-shadow: 0 0 0 1px rgb(229 72 77 / 30%), 0 0 32px rgb(229 72 77 / 30%); }
 
 @keyframes hh-drift { from { transform: translateX(0); } to { transform: translateX(-50%); } }
@@ -391,8 +403,45 @@ p { margin: 0 0 1rem; }
 ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
 body, .site-header, .section-alt, .prose-card, .zone, .steps li, .related li { transition: background-color .45s var(--hh-ease), border-color .45s var(--hh-ease), color .45s var(--hh-ease); }
 
+
+/* ---------- Smooth motion ---------- */
+@keyframes hh-bob { from { translate: 0 0; } to { translate: 0 0.3rem; } }
+@keyframes hh-fade-up { from { opacity: 0; transform: translateY(1.25rem); } to { opacity: 1; transform: none; } }
+@keyframes hh-reveal { from { opacity: 0; transform: translateY(2rem) scale(0.98); } to { opacity: 1; transform: none; } }
+
+/* Hero text settles in one line after another while the water rises */
+.hero-grid > :first-child > * { animation: hh-fade-up 0.9s var(--hh-ease) both; }
+.hero-grid > :first-child > :nth-child(2) { animation-delay: 0.08s; }
+.hero-grid > :first-child > :nth-child(3) { animation-delay: 0.16s; }
+.hero-grid > :first-child > :nth-child(4) { animation-delay: 0.24s; }
+.gauge-post { animation: hh-fade-up 1.2s var(--hh-ease) 0.2s both; }
+
+/* Hovers and presses ease in and out instead of snapping */
+.btn { transition: transform 0.35s var(--hh-ease), background-color 0.3s ease, border-color 0.3s ease, box-shadow 0.35s var(--hh-ease), color 0.3s ease; }
+.btn-primary:hover { box-shadow: 0 8px 24px rgb(44 196 239 / 35%); }
+.btn:active { transform: translateY(1px) scale(0.98); transition-duration: 0.08s; }
+.site-nav a { transition: background-color 0.3s ease, color 0.3s ease; }
+.cards a { transition: transform 0.45s var(--hh-ease), box-shadow 0.45s var(--hh-ease), border-color 0.3s ease, background-color 0.45s var(--hh-ease), color 0.45s var(--hh-ease); }
+.cards a:hover { transform: translateY(-4px); box-shadow: 0 2px 4px rgb(7 26 46 / 6%), 0 18px 40px rgb(7 26 46 / 14%); }
+.icon-badge { transition: transform 0.45s var(--hh-ease), background-color 0.45s var(--hh-ease); }
+.cards a:hover .icon-badge { transform: scale(1.08) rotate(-4deg); }
+.theme-switch button { transition: background-color 0.35s var(--hh-ease), color 0.3s ease, box-shadow 0.35s var(--hh-ease); }
+.theme-switch, .site-footer, .related li, .zone, .page-hero { transition: background-color .45s var(--hh-ease), border-color .45s var(--hh-ease), color .45s var(--hh-ease); }
+/* While the ripple plays, colours change at once so the ripple stays crisp */
+.theme-rippling, .theme-rippling * { transition: none !important; }
+
+/* Cards and steps glide up as they scroll into view (browsers that support scroll-driven animation) */
+@supports (animation-timeline: view()) {
+  .cards > li, .steps > li, .zone, .related li {
+    animation: hh-reveal linear both; animation-timeline: view(); animation-range: entry 0% cover 22%;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .hero-water, .hero-water .wave-layer, .gauge-reading, .zone-water, .zone-water svg,
-  .hero-status .pulse::after, .zm-river, .risk-pulse, .risk-river-flow { animation: none !important; }
-  body, .site-header, .section-alt, .prose-card, .zone, .steps li, .related li { transition: none; }
+  .hero-water, .hero-water .wave-layer, .gauge-reading, .gauge-post, .gauge-post::after, .zone-water, .zone-water svg,
+  .hero-status .pulse::after, .zm-river, .risk-pulse, .risk-river-flow,
+  .hero-grid > :first-child > *, .cards > li, .steps > li, .zone, .related li { animation: none !important; }
+  body, .site-header, .section-alt, .prose-card, .zone, .steps li, .related li,
+  .btn, .site-nav a, .cards a, .icon-badge, .theme-switch, .theme-switch button, .site-footer, .page-hero { transition: none !important; }
+  .cards a:hover, .cards a:hover .icon-badge, .btn:active { transform: none; }
 }
