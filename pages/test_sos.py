@@ -198,3 +198,21 @@ class HubSideTests(SosBase):
         self.assertEqual(self.hub_set(token, pk + 99, 'received').status_code, 404)
         weak = self.hub_token(scopes=(SCOPE_INGEST,))
         self.assertEqual(self.hub_set(weak, pk, 'received').status_code, 403)
+
+
+class HubResidentListTests(SosBase):
+    def hub_residents(self, token):
+        return self.client.get(reverse('device-residents'), HTTP_AUTHORIZATION='Bearer ' + token)
+
+    def test_needs_the_sync_scope(self):
+        self.assertEqual(self.client.get(reverse('device-residents')).status_code, 401)
+        self.assertEqual(self.hub_residents(self.hub_token(scopes=(SCOPE_INGEST,))).status_code, 403)
+
+    def test_lists_app_residents_without_secrets(self):
+        make_resident(username='ben', phone='+639170000009')
+        rows = self.hub_residents(self.hub_token()).json()['residents']
+        self.assertEqual([r['username'] for r in rows], ['ana', 'ben'])
+        self.assertEqual(rows[0]['name'], 'Ana Cruz')
+        self.assertEqual(rows[0]['phone'], '+639170000001')
+        self.assertFalse(rows[0]['phoneVerified'])
+        self.assertEqual(set(rows[0]), {'username', 'name', 'phone', 'address', 'phoneVerified', 'createdAt'})

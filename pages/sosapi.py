@@ -16,7 +16,7 @@ from django.views.decorators.http import require_GET, require_POST
 
 from . import appapi
 from .deviceauth import device_required, reply
-from .models import SCOPE_SYNC, HubHeartbeat
+from .models import SCOPE_SYNC, HubHeartbeat, Resident
 from .ratelimit import hit
 from .residentapi import _body, _reply, resident_for, user_json
 from .security import audit, client_ip
@@ -171,3 +171,17 @@ def device_status(request, pk):
             row.save(update_fields=['status', 'updated_at'])
             audit(request.device.name, 'sos.' + new, target=str(row.pk), ip=client_ip(request))
     return reply({'ok': True, 'status': row.status})
+
+
+RESIDENT_LIST_LIMIT = 2000
+
+
+@require_GET
+@device_required(SCOPE_SYNC)
+def device_residents(request):
+    '''Residents who signed up in the phone app, for the hub's Residents page. No passwords or sessions.'''
+    rows = Resident.objects.order_by('created_at')[:RESIDENT_LIST_LIMIT]
+    return reply({'ok': True, 'residents': [
+        {'username': r.username, 'name': r.name, 'phone': r.phone, 'address': r.address,
+         'phoneVerified': r.phone_verified, 'createdAt': r.created_at.isoformat(timespec='seconds')}
+        for r in rows]})
