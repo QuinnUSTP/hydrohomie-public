@@ -25,5 +25,6 @@ urlpatterns = [
     path("api/device/v1/enroll/", deviceapi.enroll, name="device-enroll"),
     path("api/device/v1/ping/", deviceapi.ping, name="device-ping"),
     path("api/device/v1/sos/", sosapi.device_list, name="device-sos"),
+    path("api/device/v1/residents/", sosapi.device_residents, name="device-residents"),
     re_path(r"^api/device/v1/sos/(?P<pk>\d+)/status/$", sosapi.device_status, name="device-sos-status"),
 ]
