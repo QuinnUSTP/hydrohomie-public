@@ -1,6 +1,7 @@
 import hmac
 import json
 import re
+from datetime import timedelta
 
 from django.conf import settings
 from django.db import transaction
@@ -142,12 +143,16 @@ def _apply(data):
         zone_keys.append(key)
         level = _level(z)
         lat, lng = _latlng(z, False)
+        name, measured = _text(z, "name", 80), _when(z, "measured_at")
         old = ZoneStatus.objects.filter(key=key).first()
+        if old is not None and measured < old.measured_at:
+            # Another hub already sent a newer reading for this zone. Keep it.
+            continue
         previous = None
         if old is not None:
             previous = old.level_cm if old.level_cm != level else old.prev_level_cm
-        defaults = {"name": _text(z, "name", 80), "state": state, "level_cm": level,
-                    "measured_at": _when(z, "measured_at"), "prev_level_cm": previous}
+        defaults = {"name": name, "state": state, "level_cm": level,
+                    "measured_at": measured, "prev_level_cm": previous}
         if lat is not None:
             defaults.update(latitude=lat, longitude=lng, road_path=_path(z))
         ZoneStatus.objects.update_or_create(key=key, defaults=defaults)
@@ -201,7 +206,12 @@ def _apply(data):
         )
 
     if "zones" in replace:
-        ZoneStatus.objects.exclude(key__in=zone_keys).delete()
+        # Only drop zones nobody has updated lately. When two hubs publish, each one's
+        # snapshot leaves out the other's sensors, and deleting those at once made the
+        # live readings blink in and out. A sensor that is really gone stops being
+        # refreshed and is removed after LIVE_STALE_MINUTES.
+        cutoff = timezone.now() - timedelta(minutes=getattr(settings, "LIVE_STALE_MINUTES", 10))
+        ZoneStatus.objects.exclude(key__in=zone_keys).filter(received_at__lt=cutoff).delete()
     if "announcements" in replace:
         (PublicAnnouncement.objects.exclude(external_id__in=note_ids)
          .exclude(external_id__startswith=CLOUD_PREFIX).update(is_active=False))

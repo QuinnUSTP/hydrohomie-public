@@ -1337,6 +1337,7 @@ class IngestReplaceTests(TestCase):
     def test_replace_removes_missing_zones_and_hides_missing_announcements(self):
         self.post({"schema": 1, "zones": [self.zone("z1"), self.zone("z2")],
                    "announcements": [self.note("n1"), self.note("n2")]})
+        self.age_zones()
         response = self.post({"schema": 1, "replace": ["zones", "announcements"],
                               "zones": [self.zone("z1")], "announcements": [self.note("n1")]})
         self.assertEqual(response.status_code, 200)
@@ -1344,13 +1345,36 @@ class IngestReplaceTests(TestCase):
         self.assertTrue(PublicAnnouncement.objects.get(external_id="n1").is_active)
         self.assertFalse(PublicAnnouncement.objects.get(external_id="n2").is_active)
 
+    def age_zones(self, minutes=11):
+        ZoneStatus.objects.update(received_at=timezone.now() - timedelta(minutes=minutes))
+
+    def test_replace_keeps_zones_another_hub_updated_recently(self):
+        # Two hubs publish: one has sensor z1, the other has none. The empty one
+        # must not make z1 vanish from the public site between updates.
+        self.post({"schema": 1, "replace": ["zones"], "zones": [self.zone("z1")]})
+        self.post({"schema": 1, "replace": ["zones"], "zones": []})
+        self.assertEqual(list(ZoneStatus.objects.values_list("key", flat=True)), ["z1"])
+        self.age_zones()
+        self.post({"schema": 1, "replace": ["zones"], "zones": []})
+        self.assertEqual(ZoneStatus.objects.count(), 0)
+
+    def test_older_reading_does_not_overwrite_newer_one(self):
+        newer = dict(self.zone("z1"), level_cm=50, measured_at="2026-11-23T09:05:00+08:00")
+        self.post({"schema": 1, "zones": [newer]})
+        self.post({"schema": 1, "zones": [self.zone("z1")]})
+        zone = ZoneStatus.objects.get()
+        self.assertEqual(zone.level_cm, 50)
+        self.post({"schema": 1, "zones": [dict(newer, level_cm=60)]})
+        self.assertEqual(ZoneStatus.objects.get().level_cm, 60)
+
     def test_without_replace_nothing_is_removed(self):
         self.post({"schema": 1, "zones": [self.zone("z1"), self.zone("z2")]})
         self.post({"schema": 1, "zones": [self.zone("z1")]})
         self.assertEqual(ZoneStatus.objects.count(), 2)
 
-    def test_replace_with_empty_lists_clears_everything(self):
+    def test_replace_with_empty_lists_clears_everything_once_stale(self):
         self.post({"schema": 1, "zones": [self.zone("z1")], "announcements": [self.note("n1")]})
+        self.age_zones()
         self.post({"schema": 1, "replace": ["zones", "announcements"], "zones": [], "announcements": []})
         self.assertEqual(ZoneStatus.objects.count(), 0)
         self.assertFalse(PublicAnnouncement.objects.get().is_active)
